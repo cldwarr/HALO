@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HALO — интерактивная чёлка для Mac</title>
+<meta name="description" content="Превратите чёлку MacBook в панель с плеером, файлами и 18 виджетами. Попробуйте HALO в браузере и скачайте для macOS.">
+<link rel="icon" href="assets/halo.png">
+<link rel="stylesheet" href="style.css">
+<script>const release = {{release}}</script>
+<script defer src="icons.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body id="top">
+<header class="wrap">
+  <a class="brand" href="#top"><img src="assets/halo.png" alt="" width="42" height="42">HALO</a>
+  <nav id="nav" aria-label="Меню"><a href="#demo">Возможности</a><a href="#widgets">Виджеты</a><a href="#faq">Вопросы</a></nav>
+  <div class="tools">
+    <button class="git" data-dialog="code"><i data-i="git-branch"></i>Исходный код</button>
+    <a class="dark small" href="#download">Скачать<i data-i="arrow-down"></i></a>
+    <button id="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><i data-i="menu"></i></button>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <h1>Больше, чем чёлка</h1>
+  <p>Музыка, файлы и таймеры в чёлке MacBook.<br class="wide"> Соберите свою панель из 18 виджетов HALO.</p>
+  <div class="actions">
+    <a class="dark" download href="HALO-{{version}}.dmg"><i data-i="apple"></i>Скачать для macOS</a>
+    <button id="show"><i data-i="circle-play"></i>Смотреть демо</button>
+  </div>
+  <div class="meta">macOS 15+ <span>·</span> Apple Silicon <span>·</span> <button class="version" data-dialog="news" aria-label="Что нового в HALO {{version}}">Версия {{version}}<i data-i="chevron-right"></i></button></div>
+</section>
+<section id="demo" aria-label="Интерактивная демонстрация HALO">
+  <div class="mac">
+    <div class="display">
+      <div class="menubar" aria-hidden="true">
+        <i data-i="apple"></i><strong>Finder</strong><span>Файл</span><span>Правка</span><span>Вид</span>
+        <div></div><i data-i="battery-full"></i><i data-i="wifi"></i><i data-i="search"></i><i data-i="switch"></i>Пн, 9 июн. 10:24
+      </div>
+      <div class="notch" id="notch" data-page="0">
+        <div class="shell"></div>
+        <div id="panel"></div>
+        <button id="fold" aria-label="Свернуть чёлку" title="Свернуть чёлку"><i data-i="chevron-down"></i></button>
+      </div>
+      <div class="switcher" role="group" aria-label="Режим демонстрации">
+        <button data-mode="0" aria-pressed="true"><i data-i="music"></i>Музыка</button>
+        <button data-mode="1" aria-pressed="false"><i data-i="layout-grid"></i>Виджеты</button>
+        <button data-mode="2" aria-pressed="false"><i data-i="folder"></i>Файлы</button>
+        <button data-mode="3" aria-pressed="false"><i data-i="activity"></i>Система</button>
+      </div>
+    </div>
+  </div>
+  <div class="caption"><button id="prev" aria-label="Предыдущий режим"><i data-i="chevron-left"></i></button><div aria-live="polite" id="explain"></div><button id="next" aria-label="Следующий режим"><i data-i="chevron-right"></i></button></div>
+</section>
+<section id="widgets" class="wrap">
+  <h2>Что будет в вашей чёлке?</h2>
+  <p>Выберите виджет и посмотрите, как он работает.</p>
+  <div class="catalog">
+    <div id="list" role="group" aria-label="18 виджетов"></div>
+    <article id="detail" aria-live="polite"></article>
+  </div>
+</section>
+<section class="wrap faq" id="faq">
+  <h2>Вопросы и ответы</h2>
+  <div>
+    <details><summary>Нужен MacBook с чёлкой?</summary><p>Нет. На дисплее без выреза появится виртуальный островок. В настройках можно выбрать экран и положение панели. Эта сборка рассчитана на Mac с чипом Apple и macOS 15 или новее.</p></details>
+    <details><summary>Как установить HALO?</summary><p>Откройте скачанный DMG и перетащите HALO в «Программы». При первом запуске выберите виджеты. Настройки открываются через кольцо в строке меню.</p><p>Это предварительная сборка с локальной подписью, без нотариального заверения Apple. macOS может заблокировать запуск. Проверить контрольную сумму можно в разделе загрузки.</p></details>
+    <details><summary>Как оставить значки строки меню на виду?</summary><p>В «Оформлении» выберите «Мостик». Панель раскроется под строкой меню. Режим «В стороны» расширяет саму чёлку влево и вправо.</p></details>
+    <details><summary>Можно менять виджеты для разных приложений?</summary><p>В настройках виджетов создайте рабочие пространства. Привяжите каждое к программе или переключайтесь горизонтальным свайпом по сетке. Порядок и размеры карточек сохраняются отдельно.</p></details>
+    <details><summary>Какие данные сохраняет приложение?</summary><p>Аккаунт не нужен. История буфера выключена по умолчанию. Если включить сохранение между запусками, локальный файл истории не шифруется. Календарь, напоминания и управление плеером требуют разрешений.</p><p>По запросу погоды Open-Meteo получает координаты выбранного города и ваш IP. Загрузку обложек Spotify можно включить отдельно.</p></details>
+    <details><summary>Сколько ресурсов нужно HALO?</summary><p>В коротком тесте версии 0.6.0 с закрытой панелью, выключенным плеером и буфером приложение заняло 18,7 МБ физической памяти. В десяти замерах CPU показал 0,0% с округлением до десятых. При открытых виджетах нагрузка меняется.</p></details>
+  </div>
+</section>
+<section id="download">
+  <img src="assets/halo.png" width="104" height="104" alt="">
+  <h2>HALO для Mac</h2>
+  <p>Версия {{version}} для Apple Silicon и macOS 15+</p>
+  <a class="dark" href="HALO-{{version}}.dmg" download><i data-i="apple"></i>Скачать DMG · {{size}} МБ</a>
+  <div class="meta">Локальная подпись · Без нотариального заверения Apple</div>
+  <button class="text" data-dialog="code">Исходники и контрольная сумма<i data-i="chevron-right"></i></button>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="assets/halo.png" width="32" height="32" alt="">HALO</a><button data-dialog="news">Что нового</button><a href="#top">Наверх<i data-i="arrow-up"></i></a></footer>
+<dialog id="code" aria-labelledby="codeTitle">
+  <h2 id="codeTitle">Исходный код</h2>
+  <p>Версия {{version}} из Git. В архиве есть проект Xcode, тесты и скрипты сборки.</p>
+  <code id="commit"></code>
+  <a href="{{source}}" class="dark" download><i data-i="download"></i>Скачать исходники</a>
+  <a id="repo" class="text" hidden>Открыть на GitHub<i data-i="arrow-up-right"></i></a>
+  <h3>SHA-256 образа DMG</h3><code id="hash"></code>
+  <button id="copy" class="text">Скопировать сумму</button>
+</dialog>
+<dialog id="news" aria-labelledby="newsTitle">
+  <h2 id="newsTitle">HALO {{version}}</h2>
+  <p>В этой версии можно создавать рабочие пространства и переключать их свайпом или автоматически при смене приложения.</p>
+  <p>Добавили восемь виджетов, мини-плеер при коротком наведении, стеклянные островки и индикаторы системных событий.</p>
+  <p>В буфере появились избранное, миниатюры изображений и настройки срока хранения.</p>
+  <a href="HALO-{{version}}.dmg" class="dark" download><i data-i="apple"></i>Скачать обновление</a>
+</dialog>
+</body>
+</html>

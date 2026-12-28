@@ -1,0 +1,15 @@
+#!/bin/zsh
+set -eu
+dir="$HOME/Library/Application Support/HALO/Activity"
+[[ -d "$dir" && $# -ge 4 && $# -le 5 ]] || { echo 'activity source status task project [seconds]' >&2; exit 1; }
+umask 077
+file=$(mktemp "$dir/.event.XXXXXX")
+trap 'unlink "$file" 2>/dev/null || true' EXIT
+plutil -create xml1 "$file"
+plutil -insert source -string "$1" "$file"
+plutil -insert status -string "$2" "$file"
+plutil -insert task -string "$3" "$file"
+plutil -insert project -string "$4" "$file"
+if [[ $# == 5 ]]; then plutil -insert seconds -integer "$5" "$file"; fi
+plutil -convert json "$file"
+mv -f "$file" "$dir/event.json"
