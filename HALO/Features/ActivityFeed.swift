@@ -2,9 +2,20 @@ import SwiftUI
 
 @Observable @MainActor final class ActivityFeed {
   var latest: Activity?
+  var build: Activity?
+  var capture: Activity?
+  private var acceptAI = false
+  private var acceptDev = false
   private var watcher: DispatchSourceFileSystemObject?
-  func configure(_ enabled: Bool, notify: @escaping @MainActor (String) -> Void) {
-    guard enabled else {
+  func configure(ai: Bool, dev: Bool, notify: @escaping @MainActor (Widget, String) -> Void) {
+    acceptAI = ai
+    acceptDev = dev
+    if !ai { latest = nil }
+    if !dev {
+      build = nil
+      capture = nil
+    }
+    guard ai || dev else {
       watcher?.cancel()
       watcher = nil
       latest = nil
@@ -28,8 +39,10 @@ import SwiftUI
       guard let data = try? handle.read(upToCount: 2049), let e = Activity.parse(data) else {
         return
       }
-      latest = e
-      notify(e.project + " · " + localized(e.status.rawValue))
+      let dev = [.tests, .xcode, .capture].contains(e.source)
+      guard dev ? acceptDev : acceptAI else { return }
+      if e.source == .capture { capture = e } else if dev { build = e } else { latest = e }
+      notify(dev ? .developer : .ai, e.project + " · " + localized(e.status.rawValue))
     }
     watcher = source
     source.resume()

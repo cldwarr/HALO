@@ -19,6 +19,8 @@ actor AgendaReader {
   }
 }
 @Observable @MainActor final class Agenda {
+  var changed: (() -> Void)?
+  var imminent: Date?
   var events: [Meeting]?
   private var task: Task<Void, Never>?
   private let reader = AgendaReader()
@@ -26,11 +28,30 @@ actor AgendaReader {
     task?.cancel()
     guard enabled else {
       events = nil
+      imminent = nil
+      changed?()
       return
     }
     task = Task {
       let result = try? await reader.events()
-      if !Task.isCancelled { events = result }
+      guard !Task.isCancelled else { return }
+      events = result
+      while !Task.isCancelled {
+        let now = Date()
+        let next = result?.first { $0.date > now }?.date
+        imminent = next.flatMap { $0.timeIntervalSince(now) <= 1800 ? $0 : nil }
+        changed?()
+        guard result != nil else { return }
+        let midnight = Calendar.current.startOfDay(for: now).addingTimeInterval(86400)
+        let wake = next.map { imminent == nil ? $0.addingTimeInterval(-1800) : $0 } ?? midnight
+        do { try await Task.sleep(for: .seconds(max(0.1, wake.timeIntervalSinceNow))) } catch {
+          return
+        }
+        if next == nil {
+          load(true)
+          return
+        }
+      }
     }
   }
 }

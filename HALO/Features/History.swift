@@ -13,7 +13,18 @@ struct Clip: Identifiable, Codable, Sendable {
   var pinned = false
 }
 @Observable @MainActor final class History {
-  var items: [Clip] = []
+  var items: [Clip] = [] {
+    didSet {
+      if items.isEmpty {
+        ClipIcon.cache.removeAllObjects()
+        return
+      }
+      let retained = Set(items.map(\.id))
+      for item in oldValue where !retained.contains(item.id) {
+        ClipIcon.cache.removeObject(forKey: item.id as NSUUID)
+      }
+    }
+  }
   private var archive: ClipArchive?
   @ObservationIgnored private var revision = 0
   var storageFailed = false

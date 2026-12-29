@@ -11,6 +11,16 @@ import SwiftUI
     let now = Date()
     for i in items.indices.reversed() where items[i].remaining(now) <= 0 {
       if items[i].pomodoro {
+        if !items[i].resting && !CommandLine.arguments.contains("--smoke") {
+          let d = UserDefaults.standard
+          let current =
+            Calendar.current.isDateInToday(
+              Date(timeIntervalSince1970: d.double(forKey: "focusDay")))
+            ? d.integer(forKey: "focusToday") : 0
+          d.set(current + 1, forKey: "focusToday")
+          d.set(now.timeIntervalSince1970, forKey: "focusDay")
+          d.set(d.integer(forKey: "focusCount") + 1, forKey: "focusCount")
+        }
         items[i].resting.toggle()
         items[i].reset(now)
       } else {

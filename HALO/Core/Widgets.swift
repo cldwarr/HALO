@@ -19,6 +19,20 @@ enum Widget: String, CaseIterable, Identifiable, Codable {
   case links = "Links"
   case world = "World clock"
   case reminders = "Reminders"
+  case bluetooth = "Bluetooth"
+  case wifi = "Wi-Fi"
+  case disk = "Storage"
+  case github = "GitHub"
+  case currency = "Exchange rates"
+  case recorder = "Voice recorder"
+  case screenshots = "Screenshots"
+  case qr = "QR code"
+  case awake = "Stay awake"
+  case focus = "Focus stats"
+  case translate = "Translate"
+  case speedTest = "Speed test"
+  case developer = "Developer"
+  case downloads = "Downloads"
   var id: String { rawValue }
   var icon: String {
     switch self {
@@ -39,18 +53,34 @@ enum Widget: String, CaseIterable, Identifiable, Codable {
     case .links: "link"
     case .world: "globe"
     case .reminders: "checklist"
+    case .bluetooth: "antenna.radiowaves.left.and.right"
+    case .wifi: "wifi"
+    case .disk: "internaldrive"
+    case .github: "chevron.left.forwardslash.chevron.right"
+    case .currency: "banknote"
+    case .recorder: "waveform"
+    case .screenshots: "camera.viewfinder"
+    case .qr: "qrcode"
+    case .awake: "cup.and.saucer"
+    case .focus: "chart.bar"
+    case .translate: "bubble.left.and.text.bubble.right"
+    case .speedTest: "speedometer"
+    case .developer: "hammer"
+    case .downloads: "arrow.down.circle"
     case .actions: "bolt"
     }
   }
 }
 struct WidgetManager: Codable {
+  var tall: Set<Widget>?
   var pages: [Workspace]?
   var current: Int?
   var bindings: [String: UUID]?
   var order = Widget.allCases
   var disabled: Set<Widget> = [
     .calendar, .clipboard, .ai, .weather, .notes, .network, .calculator, .eyedropper, .links,
-    .world, .reminders,
+    .world, .reminders, .bluetooth, .wifi, .disk, .github, .currency, .recorder, .screenshots, .qr,
+    .awake, .focus, .translate, .speedTest, .developer, .downloads,
   ]
   // Optional for decoding 0.1 preferences without resetting the existing order.
   var pinned: Set<Widget>?
@@ -142,6 +172,7 @@ struct Workspace: Identifiable, Codable {
   var order = Widget.allCases
   var pinned: Set<Widget>?
   var sizes: [String: CardSize]?
+  var tall: Set<Widget>?
   var hidden: Set<Widget>?
 }
 extension WidgetManager {
@@ -166,10 +197,12 @@ extension WidgetManager {
     let next = spaces[index]
     let i = page
     pages?[i] = Workspace(
-      id: old.id, name: old.name, order: order, pinned: pinned, sizes: sizes, hidden: titlesOff)
+      id: old.id, name: old.name, order: order, pinned: pinned, sizes: sizes, tall: tall,
+      hidden: titlesOff)
     current = index
     order = next.order + Widget.allCases.filter { !next.order.contains($0) }
     pinned = next.pinned
+    tall = next.tall
     sizes = next.sizes
     titlesOff = next.hidden
   }
@@ -190,5 +223,26 @@ extension WidgetManager {
     pages?.remove(at: old)
     bindings = bindings?.filter { $0.value != id }
     if old == 0 { current = 0 }
+  }
+}
+
+extension WidgetManager {
+  var cardHeights: [Bool] { cards.map { tall?.contains($0) == true } }
+  func exportPage() throws -> Data {
+    let name = spaces.indices.contains(page) ? spaces[page].name : "HALO"
+    return try JSONEncoder().encode(
+      Workspace(
+        name: name, order: order, pinned: Set(cards), sizes: sizes, tall: tall, hidden: hiddenTitles
+      ))
+  }
+  mutating func importPage(_ data: Data) throws {
+    guard data.count <= 32768 else { throw CocoaError(.fileReadTooLarge) }
+    var copy = try JSONDecoder().decode(Workspace.self, from: data)
+    guard copy.name.count <= 64, Set(copy.order).count == copy.order.count, !copy.order.isEmpty
+    else { throw CocoaError(.fileReadCorruptFile) }
+    prepare("HALO")
+    copy.id = UUID()
+    pages?.append(copy)
+    select(spaces.count - 1)
   }
 }

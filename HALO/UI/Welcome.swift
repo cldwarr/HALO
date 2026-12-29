@@ -39,7 +39,7 @@ struct Welcome: View {
         case .choose:
           Text("Choose widgets").font(.system(size: 28, weight: .semibold))
           Text("Select the cards you want to see on hover.").foregroundStyle(.secondary)
-          CardPicker(model: model).frame(width: 536)
+          ScrollView { CardPicker(model: model) }.frame(width: 536, height: 220)
         case .tryIt:
           demoArea
           Text("Try it now").font(.system(size: 28, weight: .semibold))

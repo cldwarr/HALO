@@ -6,8 +6,10 @@ final class IslandPanel: NSPanel {
   private var switched = false
   override func sendEvent(_ event: NSEvent) {
     if event.type == .scrollWheel, event.momentumPhase.isEmpty, let model,
-      model.engine.mode == .expanded, model.selected == nil, !model.movingCard,
-      model.widgets.spaces.count > 1
+      model.selected == nil, !model.movingCard,
+      (model.engine.mode == .expanded && model.widgets.spaces.count > 1)
+        || ((model.engine.mode == .hover || model.engine.mode == .compact)
+          && model.activities.count > 1)
     {
       if event.phase.contains(.began) {
         horizontal = 0
@@ -17,7 +19,11 @@ final class IslandPanel: NSPanel {
         horizontal += event.scrollingDeltaX
         if !switched && abs(horizontal) > 52 {
           switched = true
-          model.widgets.select(model.widgets.page + (horizontal < 0 ? 1 : -1))
+          if model.engine.mode == .expanded {
+            model.widgets.select(model.widgets.page + (horizontal < 0 ? 1 : -1))
+          } else {
+            model.cycle(horizontal < 0 ? 1 : -1)
+          }
         }
         return
       }

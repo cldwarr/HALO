@@ -37,6 +37,15 @@ struct CardMenu: View {
       ) {
         ForEach(CardSize.allCases, id: \.self) { size in Text(size.rawValue).tag(size) }
       }
+      Toggle(
+        "Double height",
+        isOn: Binding(
+          get: { model.widgets.tall?.contains(widget) == true },
+          set: { value in
+            var set = model.widgets.tall ?? []
+            if value { set.insert(widget) } else { set.remove(widget) }
+            model.widgets.tall = set
+          }))
       Menu("Widget settings") {
         Toggle(
           "Show title",
@@ -210,7 +219,7 @@ struct DashboardCard: View {
       ZStack {
         if widget == .actions {
           Actions(compact: !expanded).buttonStyle(.plain)
-        } else if expanded {
+        } else if expanded || model.widgets.tall?.contains(widget) == true {
           details
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .transition(reveal)
@@ -288,12 +297,19 @@ struct DashboardCard: View {
       guard widget == .music, model.playback.player == .yandex else { return }
       while !Task.isCancelled {
         if AXIsProcessTrusted() { model.playback.refresh() }
-        do { try await Task.sleep(for: .seconds(eco ? 6 : 3)) } catch { return }
+        do { try await Task.sleep(for: .seconds(eco || EnergyPolicy.conserving ? 6 : 3)) } catch {
+          return
+        }
       }
     }
   }
   @ViewBuilder private var details: some View {
     switch widget {
+    case .bluetooth, .wifi, .disk, .github, .currency, .recorder, .screenshots, .qr, .awake, .focus,
+      .translate, .speedTest, .developer, .downloads:
+      ExtraCard(
+        model: model, widget: widget,
+        expanded: expanded || model.widgets.tall?.contains(widget) == true)
     case .weather, .notes, .network, .calculator, .eyedropper, .links, .world, .reminders:
       UtilityCard(widget: widget, expanded: expanded)
     case .monitor: MonitorView(latest: $latestSample)
@@ -309,6 +325,11 @@ struct DashboardCard: View {
   }
   @ViewBuilder private var content: some View {
     switch widget {
+    case .bluetooth, .wifi, .disk, .github, .currency, .recorder, .screenshots, .qr, .awake, .focus,
+      .translate, .speedTest, .developer, .downloads:
+      ExtraCard(
+        model: model, widget: widget,
+        expanded: expanded || model.widgets.tall?.contains(widget) == true)
     case .weather, .notes, .network, .calculator, .eyedropper, .links, .world, .reminders:
       UtilityCard(widget: widget, expanded: expanded)
     case .music: MusicCard(playback: model.playback)
@@ -382,7 +403,7 @@ private struct SummaryMetrics: View {
           let sample = await sampler.sample(includeStorage: false)
           try Task.checkCancellation()
           latest = sample
-          try await Task.sleep(for: .seconds(eco ? 5 : max(2, rate)))
+          try await Task.sleep(for: .seconds(eco || EnergyPolicy.conserving ? 5 : max(2, rate)))
         }
       } catch {}
     }

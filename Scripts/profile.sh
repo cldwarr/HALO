@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eu
-build/v060/Build/Products/Release/HALO.app/Contents/MacOS/HALO --measure -widgets test -player off -files empty &
+build/v070/Build/Products/Release/HALO.app/Contents/MacOS/HALO --measure -widgets test -player off -files empty &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 sleep 5

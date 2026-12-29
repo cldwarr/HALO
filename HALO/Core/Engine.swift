@@ -98,12 +98,16 @@ struct DisplayLayout: Equatable {
   func contentInset(_ style: NotchStyle) -> CGFloat {
     cameraHeight + (physical && style == .bridge ? 10 : 0)
   }
-  func cards(_ count: Int, grid: GridStyle, scale: Double, sizes: [CardSize] = []) -> CardLayout {
-    CardLayout(count: count, grid: grid, scale: scale, available: canvasWidth - 72, sizes: sizes)
+  func cards(
+    _ count: Int, grid: GridStyle, scale: Double, sizes: [CardSize] = [], tall: [Bool] = []
+  ) -> CardLayout {
+    CardLayout(
+      count: count, grid: grid, scale: scale, available: canvasWidth - 72, sizes: sizes, tall: tall)
   }
   func size(
     _ mode: Mode, scale: Double, compactHover: Bool = false, style: NotchStyle = .wings,
-    grid: GridStyle = .square, detail: DetailHeight? = nil, count: Int = 4, sizes: [CardSize] = []
+    grid: GridStyle = .square, detail: DetailHeight? = nil, count: Int = 4, sizes: [CardSize] = [],
+    tall: [Bool] = []
   ) -> CGSize {
     let wings = physical && style == .wings
     let inset = contentInset(style)
@@ -125,7 +129,7 @@ struct DisplayLayout: Equatable {
           width: min(canvasWidth - 40, max(width + 80, 544 * scale)),
           height: cardTop(style) + CGFloat(content.rawValue) + Self.cardChrome + Self.cardInset)
       }
-      let plan = cards(count, grid: grid, scale: scale, sizes: sizes)
+      let plan = cards(count, grid: grid, scale: scale, sizes: sizes, tall: tall)
       return CGSize(
         width: plan.width + 2 * Self.cardInset,
         height: cardTop(style) + plan.visibleHeight + Self.cardInset)

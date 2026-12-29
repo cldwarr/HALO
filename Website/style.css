@@ -1267,3 +1267,11 @@ dialog .dark {
     font-size: 31px;
   }
 }
+@media (min-width: 666px) {
+  #detail {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    min-height: 430px;
+  }
+}

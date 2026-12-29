@@ -301,3 +301,36 @@ import Testing
     #expect(Calculation.solve(invalid) == nil)
   }
 }
+
+@Test func mixedHeightCards() {
+  for n in 1...32 {
+    for width: CGFloat in [318, 640, 986] {
+      let layout = CardLayout(
+        count: n, grid: .row, scale: 1, available: width, tall: (0..<n).map { $0 % 3 == 0 })
+      for (index, rect) in layout.frames.enumerated() {
+        #expect(rect.height == (index % 3 == 0 ? 208 : 100))
+        #expect(rect.maxX <= width && rect.maxY <= layout.height)
+        #expect(!layout.frames.prefix(index).contains { $0.intersects(rect) })
+      }
+    }
+  }
+}
+
+@Test func layoutImport() throws {
+  var manager = WidgetManager()
+  manager.create("Layout", cards: [.music, .shelf, .timer])
+  manager.tall = [.music]
+  let data = try manager.exportPage()
+  let disabled = manager.disabled
+  try manager.importPage(data)
+  #expect(manager.tall == [.music])
+  #expect(manager.disabled == disabled)
+  #expect(throws: (any Error).self) { try manager.importPage(Data(repeating: 1, count: 32769)) }
+}
+
+@Test func buildEvent() {
+  let payload =
+    #"{"source":"xcode","status":"running","task":"Build","project":"HALO","percent":72}"#
+  #expect(Activity.parse(Data(payload.utf8))?.percent == 72)
+  #expect(Activity.parse(Data(payload.replacingOccurrences(of: "72", with: "101").utf8)) == nil)
+}

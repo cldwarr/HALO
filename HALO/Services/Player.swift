@@ -73,6 +73,7 @@ struct Cover: Sendable {
   }
 }
 actor PlayerBridge {
+  private var order: [String] = []
   private var cache: [String: Cover] = [:]
   private func run(_ adapter: any PlayerAdapter, _ body: String, raw: Bool = false) -> String? {
     let process = Process()
@@ -116,7 +117,11 @@ actor PlayerBridge {
   func cover(_ player: Player, track: Track, remote: Bool) async -> Cover? {
     if player == .spotify && !remote { return nil }
     let key = player.rawValue + track.artist + "\u{1f}" + track.title
-    if let hit = cache[key] { return hit }
+    if let hit = cache[key] {
+      order.removeAll { $0 == key }
+      order.append(key)
+      return hit
+    }
     let a = player.adapter
     guard let source = run(a, "return " + a.artwork, raw: player == .apple) else { return nil }
     var data = Data()
@@ -162,7 +167,8 @@ actor PlayerBridge {
     ctx.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
     guard let bytes = ctx.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
     let cover = Cover(image: image, rgb: [bytes[0], bytes[1], bytes[2]])
-    if cache.count >= 8 { cache.removeAll() }
+    if order.count >= 6 { cache.removeValue(forKey: order.removeFirst()) }
+    order.append(key)
     cache[key] = cover
     return cover
   }

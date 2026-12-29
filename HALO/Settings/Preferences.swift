@@ -178,6 +178,7 @@ struct Preferences: View {
         }
       }
     case .motion:
+      MotionSettings()
       Toggle("Reduce Motion", isOn: $reduce)
       motionControl(
         "Speed", value: $speed, range: 0.6...1.6,
@@ -191,6 +192,7 @@ struct Preferences: View {
         "Hover delay", value: $delay, range: 0.05...0.8,
         readout: Text("\(Int((delay*1000).rounded())) ms"))
     case .widgets:
+      LayoutTools(model: model)
       layoutPicker
       WorkspaceSettings(model: model)
       Section("Choose widgets") {
@@ -248,6 +250,7 @@ struct Preferences: View {
         Slider(value: $rate, in: 1...5, step: 1) { Text("Sample interval") }.disabled(eco)
         Text("\(Int(eco ? 5 : rate)) s").monospacedDigit().foregroundStyle(.secondary)
       }
+      Diagnostics(model: model)
       Text("Sampling stops when the monitor closes.").foregroundStyle(.secondary)
     case .privacy:
       Toggle("Fetch artwork from i.scdn.co", isOn: $remote).onChange(of: remote) {
@@ -301,7 +304,7 @@ struct Preferences: View {
         Text("HALO").font(.title.weight(.semibold))
         Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0")
           .monospacedDigit()
-        Text("Local build · No update source").foregroundStyle(.secondary)
+        UpdatePane()
       }.frame(maxWidth: .infinity).padding(24)
     }
   }
@@ -339,7 +342,7 @@ struct PreviewSurface: ViewModifier {
   }
 }
 
-private struct NotchPreview: View {
+struct NotchPreview: View {
   let model: Model
   let expanded: Bool
   let corner: CGFloat
@@ -373,7 +376,9 @@ private struct NotchPreview: View {
                 let sy = (height + 4) / (plan.height + 8)
                 Image(systemName: w.icon).font(.system(size: 11, weight: .medium))
                   .foregroundStyle(PanelInk.label)
-                  .frame(width: (cell.width + 8) * sx - 4, height: 108 * sy - 4)
+                  .frame(
+                    width: (cell.width + 8) * sx - 4, height: max(4, (cell.height + 8) * sy - 4)
+                  )
                   .background(
                     .white.opacity(0.12),
                     in: .rect(cornerRadius: (corner - 16) * 0.375, style: .circular)

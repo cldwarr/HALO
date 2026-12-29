@@ -1,0 +1,16 @@
+#!/bin/zsh
+set -u
+[[ $# -ge 2 && ( "$1" == xcode || "$1" == tests || "$1" == capture ) ]] || exit 64
+sourceName=$1
+shift
+event="${0:A:h}/activity"
+project="${PWD:t}"
+task="${1:t}"
+"$event" "$sourceName" running "$task" "$project" 0 0 || true
+SECONDS=0
+"$@"
+result=$?
+state=failed
+if (( result == 0 )); then state=completed; fi
+"$event" "$sourceName" "$state" "$task" "$project" "$SECONDS" 100 || true
+exit "$result"

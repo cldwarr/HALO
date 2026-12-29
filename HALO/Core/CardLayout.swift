@@ -10,7 +10,10 @@ struct CardLayout: Equatable {
   let width: CGFloat
   let height: CGFloat
 
-  init(count: Int, grid: GridStyle, scale: CGFloat, available: CGFloat, sizes: [CardSize] = []) {
+  init(
+    count: Int, grid: GridStyle, scale: CGFloat, available: CGFloat, sizes: [CardSize] = [],
+    tall: [Bool] = []
+  ) {
     let count = max(0, count)
     let n = max(1, count)
     let gap = Self.gap
@@ -38,9 +41,10 @@ struct CardLayout: Equatable {
     let natural = lines.map { $0.reduce(0, +) + CGFloat($0.count - 1) * gap }.max() ?? target
     let span = min(limit, natural)
     width = span
-    height = CGFloat(rows) * (Self.height + gap) - gap
+    var bottom: CGFloat = 0
     var cells: [CGRect] = []
     for (row, line) in lines.enumerated() {
+      let rowTop = bottom
       let free = max(0, span + gap - CGFloat(line.count) * (minimum + gap))
       let weights = line.map { max(1, $0 - minimum) }
       let total = weights.reduce(0, +)
@@ -49,12 +53,21 @@ struct CardLayout: Equatable {
         let start = cursor.rounded(.down)
         cursor += minimum + free * weights[column] / total + gap
         let end = column == line.count - 1 ? span : cursor.rounded(.down) - gap
+        let large = tall.indices.contains(cells.count) && tall[cells.count]
+        let h = large ? Self.height * 2 + gap : Self.height
+        var y = rowTop
+        if row > 0 {
+          y =
+            cells.filter { $0.maxX > start && $0.minX < end }.map { $0.maxY + gap }.max() ?? rowTop
+        }
+        bottom = max(bottom, y + h + gap)
         cells.append(
           CGRect(
-            x: start, y: CGFloat(row) * (Self.height + gap),
-            width: end - start, height: Self.height))
+            x: start, y: y,
+            width: end - start, height: h))
       }
     }
+    height = max(Self.height, bottom - gap)
     frames = cells
   }
   func index(at point: CGPoint) -> Int? {

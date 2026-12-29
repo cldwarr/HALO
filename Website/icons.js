@@ -59,5 +59,14 @@ const glyphs = {
   "battery": "<path d=\"M22 14v-4\" />  <rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" />",
   "hard-drive": "<path d=\"M10 16h.01\" />  <path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" />  <path d=\"M21.946 12.013H2.054\" />  <path d=\"M6 16h.01\" />",
   "chart-no-axes-column": "<path d=\"M5 21v-6\" />  <path d=\"M12 21V3\" />  <path d=\"M19 21V9\" />",
-  "audio-lines": "<path d=\"M2 10v3\" />  <path d=\"M6 6v11\" />  <path d=\"M10 3v18\" />  <path d=\"M14 8v7\" />  <path d=\"M18 5v13\" />  <path d=\"M22 10v3\" />"
+  "audio-lines": "<path d=\"M2 10v3\" />  <path d=\"M6 6v11\" />  <path d=\"M10 3v18\" />  <path d=\"M14 8v7\" />  <path d=\"M18 5v13\" />  <path d=\"M22 10v3\" />",
+  "bluetooth": "<path d=\"m7 7 10 10-5 5V2l5 5L7 17\" />",
+  "git-pull-request": "<circle cx=\"18\" cy=\"18\" r=\"3\" />  <circle cx=\"6\" cy=\"6\" r=\"3\" />  <path d=\"M13 6h3a2 2 0 0 1 2 2v7\" />  <line x1=\"6\" x2=\"6\" y1=\"9\" y2=\"21\" />",
+  "coins": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\" />  <path d=\"M15 6h1v4\" />  <path d=\"m6.134 14.768.866-.5 2 3.464\" />  <circle cx=\"16\" cy=\"8\" r=\"6\" />",
+  "mic": "<path d=\"M12 19v3\" />  <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" />  <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />",
+  "qr-code": "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" />  <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" />  <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />  <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" />  <path d=\"M21 21v.01\" />  <path d=\"M12 7v3a2 2 0 0 1-2 2H7\" />  <path d=\"M3 12h.01\" />  <path d=\"M12 3h.01\" />  <path d=\"M12 16v.01\" />  <path d=\"M16 12h1\" />  <path d=\"M21 12v.01\" />  <path d=\"M12 21v-1\" />",
+  "coffee": "<path d=\"M10 2v2\" />  <path d=\"M14 2v2\" />  <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" />  <path d=\"M6 2v2\" />",
+  "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" />  <circle cx=\"12\" cy=\"12\" r=\"6\" />  <circle cx=\"12\" cy=\"12\" r=\"2\" />",
+  "languages": "<path d=\"m5 8 6 6\" />  <path d=\"m4 14 6-6 2-3\" />  <path d=\"M2 5h12\" />  <path d=\"M7 2h1\" />  <path d=\"m22 22-5-10-5 10\" />  <path d=\"M14 18h6\" />",
+  "gauge": "<path d=\"m12 14 4-4\" />  <path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />"
 };

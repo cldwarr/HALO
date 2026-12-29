@@ -15,6 +15,11 @@ enum AnimationSystem {
 
   static func transition(_ mode: Mode, reduce: Bool, speed: Double, bounce: Double) -> Animation {
     if reduce { return .easeOut(duration: 0.12) }
+    switch UserDefaults.standard.string(forKey: "motionProfile") {
+    case "soft": return .easeInOut(duration: 0.36 / speed)
+    case "quick": return .easeOut(duration: 0.18 / speed)
+    default: break
+    }
     let (response, damping) =
       mode == .hover
       ? (0.20, 0.80) : mode == .expanded || mode == .dragging ? (0.44, 0.78) : (0.35, 0.87)
@@ -27,6 +32,8 @@ struct Island: View {
   @AppStorage("reduce") var reduce = false
   @AppStorage("speed") var speed = 1.0
   @AppStorage("bounce") var bounce = 0.0
+  @AppStorage("panelOpacity") var panelOpacity = 1.0
+  @Environment(\.accessibilityReduceTransparency) var solid
   @AppStorage("language") var language = ""
   @AppStorage("accent") var accent = 0
   @AppStorage("eco") var eco = false
@@ -61,8 +68,20 @@ struct Island: View {
           .animation(gentle ? nil : .easeInOut(duration: 0.18), value: notice.source)
       } else if mode == .notification, let n = model.engine.queue.first {
         HStack(spacing: 12) {
-          Image(systemName: n.symbol ?? n.source.icon).foregroundStyle(
-            n.source == .power ? Color.green : .white)
+          if n.source == .music {
+            Artwork(playback: model.playback).frame(width: 26, height: 26).clipShape(
+              .rect(cornerRadius: 6)
+            ).id(n.text).transition(.opacity)
+          } else if n.symbol == "bolt.fill" {
+            Image(systemName: "battery.100percent.bolt").foregroundStyle(
+              LinearGradient(colors: [.mint, .green], startPoint: .leading, endPoint: .trailing)
+            ).symbolEffect(.bounce, value: gentle ? "" : n.text)
+          } else {
+            Image(systemName: n.symbol ?? n.source.icon).foregroundStyle(
+              n.source == .power ? Color.orange : .white
+            )
+            .symbolEffect(.pulse, options: .nonRepeating, isActive: !gentle && n.source == .timer)
+          }
           if let level = n.level {
             ProgressView(value: level).tint(.white).animation(
               gentle ? nil : .easeOut(duration: 0.1), value: level)
@@ -85,7 +104,8 @@ struct Island: View {
       }
     }
     .frame(width: size.width + 16, height: size.height, alignment: .center)
-    .background(.black).clipShape(outline).contentShape(outline)
+    .background(Color.black.opacity(solid || !open ? 1 : panelOpacity)).clipShape(outline)
+    .contentShape(outline)
     .onTapGesture { if !open { model.open() } }
     .overlay(alignment: .bottom) {
       IslandBar(model: model, open: open && !model.merging, gentle: gentle, speed: speed)
@@ -318,14 +338,7 @@ struct Compact: View {
   var notice: Notice? = nil
   @AppStorage("leftActivity") var left = ""
   @AppStorage("rightActivity") var right = ""
-  private var activities: [Widget] {
-    var list: [Widget] = []
-    if model.timers.nearest != nil { list.append(.timer) }
-    if model.activeJob?.status == .waiting { list.append(.ai) }
-    if model.playback.track?.playing == true { list.append(.music) }
-    if model.activeJob?.status == .running { list.append(.ai) }
-    return list
-  }
+  private var activities: [Widget] { model.activities }
   private func preferred(_ key: String) -> Widget? {
     guard let widget = Widget(rawValue: key),
       activities.contains(widget) || (widget == .power && model.hardware.battery != nil)
@@ -333,9 +346,13 @@ struct Compact: View {
     else { return nil }
     return widget
   }
-  private var source: Widget { notice?.source ?? preferred(right) ?? activities.first ?? .ai }
+  private var source: Widget {
+    notice?.source ?? model.pinnedActivity ?? preferred(right) ?? activities.first ?? .ai
+  }
   private var leading: Widget {
-    notice?.source ?? preferred(left) ?? activities.first(where: { $0 != source }) ?? source
+    notice?.source ?? model.pinnedActivity ?? preferred(left) ?? activities.first(where: {
+      $0 != source
+    }) ?? source
   }
   private var tint: Color {
     switch source {
@@ -369,6 +386,24 @@ struct Compact: View {
           if let end = model.timers.nearest {
             Text(timerInterval: Date.distantPast...end, countsDown: true)
           }
+        case .downloads:
+          if let progress = model.transfer.progress {
+            Text(progress, format: .percent.precision(.fractionLength(0)))
+          } else {
+            Image(systemName: "arrow.down")
+          }
+        case .calendar:
+          if let date = model.agenda.imminent {
+            Text(timerInterval: Date.distantPast...date, countsDown: true)
+          }
+        case .developer:
+          if let value = model.feed.build?.percent, model.feed.build?.status == .running {
+            Text(String(value) + "%")
+          } else {
+            Image(systemName: model.feed.capture?.status == .running ? "record.circle" : "hammer")
+          }
+        case .recorder:
+          if let date = model.utility.started { Text(date, style: .timer).foregroundStyle(.red) }
         case .music: PlayingBars(playing: model.playback.track?.playing == true)
         case .power:
           if let battery = model.hardware.battery {

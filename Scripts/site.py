@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(dir=build) as temp:
     shutil.copytree(root/'Website',site,ignore=shutil.ignore_patterns('.DS_Store'))
     shutil.copyfile(image,site/image.name)
     source = f'HALO-{version}-source.zip'
-    run('git','archive','--format=zip','--prefix=HALO-'+version+'/', '-o',str(site/source),commit,'HALO','HALO.xcodeproj','Package.swift','Tests','Scripts','Artwork','README.md','CHANGELOG.md','ARCHITECTURE.md','PERFORMANCE.md','DESIGN.md')
+    run('git','archive','--format=zip','--prefix=HALO-'+version+'/', '-o',str(site/source),commit,'HALO','HALO.xcodeproj','Package.swift','UpdateInfo.plist','Tests','Scripts','Artwork','README.md','CHANGELOG.md','ARCHITECTURE.md','PERFORMANCE.md','DESIGN.md')
     data = dict(version=version,commit=commit,source=source,repo=repo,sha=digest,bytes=image.stat().st_size)
     html = (site/'index.html').read_text()
     html = html.replace('{{version}}',version).replace('{{size}}',f'{image.stat().st_size/1048576:.1f}'.replace('.',',')).replace('{{release}}',json.dumps(data)).replace('{{source}}',source)

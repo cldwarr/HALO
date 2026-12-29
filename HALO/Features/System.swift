@@ -143,7 +143,8 @@ struct MonitorView: View {
         guard !Task.isCancelled else { break }
         latest = value
         ring.add(value)
-        do { try await Task.sleep(for: .seconds(eco ? 5 : rate)) } catch { break }
+        do { try await Task.sleep(for: .seconds(eco || EnergyPolicy.conserving ? 5 : rate)) } catch
+        { break }
       }
     }.onAppear {
       let source = DispatchSource.makeMemoryPressureSource(

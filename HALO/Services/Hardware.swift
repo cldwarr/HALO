@@ -121,6 +121,7 @@ struct Battery: Equatable {
   func readPower() {
     let old = battery
     battery = Battery.read()
+    EnergyPolicy.onBattery = battery?.plugged == false
     guard let old, let b = battery else { return }
     let low = old.percent > 20 && b.percent <= 20 && !b.plugged
     if b.plugged != old.plugged || b.charging != old.charging || low

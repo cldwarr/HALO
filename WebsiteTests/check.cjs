@@ -52,7 +52,7 @@ fs.mkdirSync("build/site-test", { recursive: true });
       if (w === 390 || w === 1280) {
         await p.locator("#widgets").scrollIntoViewIfNeeded();
         await p.screenshot({ path: "build/site-test/widgets" + w + ".png" });
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < 32; i++) {
           const b = p.locator("#list button").nth(i);
           await b.click();
           assert.equal(await b.innerText(), await p.innerText("#detail .row"));
@@ -100,7 +100,7 @@ fs.mkdirSync("build/site-test", { recursive: true });
     assert.equal(await p.getAttribute("#notch", "data-page"), "2");
     assert.deepEqual(errors, []);
     console.log(
-      "offline demo, mobile, desktop, FAQ, dialogs and 18 widget previews OK",
+      "offline demo, mobile, desktop, FAQ, dialogs and 32 widget previews OK",
     );
   } finally {
     await browser.close();

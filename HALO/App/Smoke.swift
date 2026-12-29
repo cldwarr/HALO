@@ -453,6 +453,35 @@
           overlay.panel.frame.maxY
             == (model.layout.physical ? screen.frame.maxY : screen.visibleFrame.maxY))
         let f = overlay.panel.frame
+        if ProcessInfo.processInfo.environment["HALO_TEST_SEVEN"] != nil {
+          let dir = URL.temporaryDirectory.appending(path: UUID().uuidString)
+          try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+          let original = URL(filePath: FileManager.default.currentDirectoryPath).appending(
+            path: "Artwork/HALO.png")
+          var copies: [URL] = []
+          for format in OutputFormat.allCases {
+            let file = try! await FileTools.shared.convert(original, as: format, folder: dir)
+            precondition(NSImage(contentsOf: file) != nil)
+            copies.append(file)
+          }
+          let zip = try! await FileTools.shared.archive(copies, folder: dir)
+          let data = try! Data(contentsOf: zip)
+          precondition(data.starts(with: [80, 75]))
+          try? FileManager.default.removeItem(at: dir)
+          model.widgets.create(
+            "Test", cards: [.disk, .awake, .focus, .developer, .currency, .downloads])
+          model.widgets.tall = [.disk]
+          model.open()
+          await snapshot(view, "SevenGrid")
+          model.transfer.active = true
+          model.agenda.imminent = Date.now.addingTimeInterval(400)
+          model.updateCompact()
+          model.cycle(1)
+          precondition(model.pinnedActivity == .calendar)
+          print("Seven grid, activities, PNG, JPEG, WebP and ZIP OK")
+          NSApp.terminate(nil)
+          return
+        }
         if ProcessInfo.processInfo.environment["HALO_TEST_SIX"] != nil {
           let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
           let archive = ClipArchive(folder: folder)

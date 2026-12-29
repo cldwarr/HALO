@@ -74,6 +74,12 @@ extension Clip {
   }
 }
 struct ClipIcon: View {
+  static let cache: NSCache<NSUUID, CGImage> = {
+    let store = NSCache<NSUUID, CGImage>()
+    store.countLimit = 32
+    store.totalCostLimit = 512 * 1024
+    return store
+  }()
   let clip: Clip
   @State private var thumbnail: CGImage?
   var body: some View {
@@ -86,6 +92,10 @@ struct ClipIcon: View {
             Image(systemName: "photo")
           }
         }.clipShape(.rect(cornerRadius: 4)).task(id: clip.id) {
+          if let hit = Self.cache.object(forKey: clip.id as NSUUID) {
+            thumbnail = hit
+            return
+          }
           let data = clip.data
           let image = await Task.detached(priority: .utility) { () -> CGImage? in
             guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
@@ -97,7 +107,11 @@ struct ClipIcon: View {
                 kCGImageSourceCreateThumbnailWithTransform: true,
               ] as CFDictionary)
           }.value
-          if !Task.isCancelled { thumbnail = image }
+          if !Task.isCancelled, let image {
+            Self.cache.setObject(
+              image, forKey: clip.id as NSUUID, cost: image.bytesPerRow * image.height)
+            thumbnail = image
+          }
         }
       } else if let n = clip.colorValue {
         Circle().fill(

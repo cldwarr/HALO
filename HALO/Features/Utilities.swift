@@ -247,7 +247,9 @@ private struct Traffic: View {
       let sampler = Sampler()
       _ = await sampler.sample(networkOnly: true)
       while !Task.isCancelled {
-        do { try await Task.sleep(for: .seconds(eco ? 4 : 1)) } catch { return }
+        do { try await Task.sleep(for: .seconds(eco || EnergyPolicy.conserving ? 4 : 1)) } catch {
+          return
+        }
         let next = await sampler.sample(networkOnly: true)
         readings = Array(readings.suffix(39)) + [next]
       }
